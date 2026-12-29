@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8bbd0" />
+  <link rel="manifest" href="manifest.json" />
+  <title>SkinGlow Chibi</title>
+  <style>
+    :root {
+      --bg: #fff6f9;
+      --card: #ffffff;
+      --pink: #ec407a;
+      --pink-soft: #fce4ec;
+      --text: #2c2228;
+      --muted: #7a6670;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #ffeef4 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(236, 64, 122, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--pink-soft);
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .bar-wrap {
+      background: #f3e5f5;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      border: 1px solid #f8bbd0;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f48fb1, var(--pink));
+      transition: width 0.35s ease;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+    }
+    select, button {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    select {
+      background: #f8f0f4;
+      color: var(--text);
+    }
+    .turno-btn {
+      background: #fce4ec;
+      color: #880e4f;
+    }
+    .turno-btn.active {
+      background: var(--pink);
+      color: #fff;
+    }
+    .stage {
+      background: radial-gradient(circle at top, #fff0f6, #f9f5ff);
+      border: 2px dashed #f8bbd0;
+      border-radius: 20px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+    }
+    .stage img {
+      max-width: 210px;
+      max-height: 210px;
+      object-fit: contain;
+      animation: floaty 2.6s ease-in-out infinite;
+    }
+    .stage img.cold {
+      animation: shiver 0.35s ease-in-out infinite;
+    }
+    .stage img.pop {
+      animation: pop 0.45s ease;
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes shiver {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-4px) rotate(-2deg); }
+      75% { transform: translateX(4px) rotate(2deg); }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.85); }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .paso-txt {
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .sub-txt {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .primary {
+      grid-column: span 2;
+      background: var(--pink);
+      color: #fff;
+      padding: 14px;
+      font-size: 1rem;
+    }
+    .secondary {
+      background: #ede7f6;
+      color: #4a148c;
+    }
+    .danger-soft {
+      background: #fff3e0;
+      color: #e65100;
+    }
+    .status-pills {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pill {
+      background: #f6f3f5;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pill.done {
+      background: #e8f5e9;
+      color: #1b5e20;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stats">
+      <span id="lblNivel">Nivel 1 • 0/100 XP</span>
+      <span id="lblSemana">Semana: 0/7</span>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-fill" id="barraSemana"></div>
+    </div>
+
+    <div class="controls">
+      <select id="selDia">
+        <option value="Lunes">Lunes</option>
+        <option value="Martes">Martes</option>
+        <option value="Miercoles">Miércoles</option>
+        <option value="Jueves">Jueves</option>
+        <option value="Viernes">Viernes</option>
+        <option value="Sabado">Sábado</option>
+        <option value="Domingo">Domingo</option>
+      </select>
+      <button class="turno-btn active" id="btnDia">Día</button>
+      <button class="turno-btn" id="btnNoche">Noche</button>
+    </div>
+
+    <div class="status-pills">
+      <span class="pill" id="pillDia">Día: pendiente</span>
+      <span class="pill" id="pillNoche">Noche: pendiente</span>
+    </div>
+
+    <div class="stage">
+      <img id="imgChibi" src="empezar.png" alt="Chibi" />
+      <div class="paso-txt" id="lblPaso">Toca Iniciar para empezar</div>
+      <div class="sub-txt" id="lblSub">Rutina lista para tu piel</div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="btnAccion">Iniciar</button>
+      <button class="secondary" id="btnFinalizar">Finalizar día</button>
+      <button class="danger-soft" id="btnResetSemana">Nueva semana</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "skinglow_chibi_v1";
+    const defaultState = {
+      xp: 0,
+      nivel: 1,
+      diasSemana: 0,
+      diaActual: "Lunes",
+      turno: "Dia",
+      diaHecho: false,
+      nocheHecha: false
+    };
+
+    let state = { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+    let pasos = [];
+    let idx = -1; // -1 = inicio, 0..n-1 = pasos, n = completado
+    let jabonTimer = null;
+    let jabonToggle = false;
+
+    const el = (id) => document.getElementById(id);
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function construirRutina(dia, turno) {
+      if (turno === "Dia") {
+        return [
+          { img: "jabon1.png", txt: "Jabón de avena", sub: "Enjuaga bien y seca a toquecitos", loopJabon: true },
+          { img: "hielo.png", txt: "Hieloterapia", sub: "Usa un pañito, ¡qué frío!", cold: true },
+          { img: "crema.png", txt: "Crema Pond's rosa", sub: "Hidrata de forma uniforme" }
+        ];
+      }
+      const lista = [
+        { img: "jabon1.png", txt: "Jabón de avena", sub: "Limpia suavemente el rostro", loopJabon: true }
+      ];
+      if (dia === "Martes" || dia === "Sabado") {
+        lista.push({ img: "arroz.png", txt: "Mascarilla de arroz", sub: "Paso aclarante de la semana" });
+      }
+      if (dia === "Miercoles") {
+        lista.push({ img: "mascarillatransparente.png", txt: "Mascarilla peel-off", sub: "Retira con cuidado" });
+      }
+      if (dia === "Jueves" || dia === "Domingo") {
+        lista.push({ img: "mascarillatela.png", txt: "Mascarilla de tela", sub: "Relájate y deja absorber" });
+      }
+      lista.push({ img: "crema.png", txt: "Crema Pond's rosa", sub: "Sella la hidratación nocturna" });
+      return lista;
+    }
+
+    function stopJabonLoop() {
+      if (jabonTimer) {
+        clearInterval(jabonTimer);
+        jabonTimer = null;
+      }
+    }
+
+    function startJabonLoop() {
+      stopJabonLoop();
+      jabonToggle = false;
+      jabonTimer = setInterval(() => {
+        jabonToggle = !jabonToggle;
+        el("imgChibi").src = jabonToggle ? "jabon2.png" : "jabon1.png";
+      }, 450);
+    }
+
+    function setImage(src, opts = {}) {
+      stopJabonLoop();
+      const img = el("imgChibi");
+      img.classList.remove("cold", "pop");
+      img.src = src;
+      if (opts.cold) img.classList.add("cold");
+      if (opts.pop) {
+        void img.offsetWidth;
+        img.classList.add("pop");
+      }
+      if (opts.loopJabon) startJabonLoop();
+    }
+
+    function sumarXP(cantidad) {
+      state.xp += cantidad;
+      while (state.xp >= 100) {
+        state.xp -= 100;
+        state.nivel += 1;
+      }
+      save();
+      renderUI();
+    }
+
+    function renderUI() {
+      el("selDia").value = state.diaActual;
+      el("btnDia").classList.toggle("active", state.turno === "Dia");
+      el("btnNoche").classList.toggle("active", state.turno === "Noche");
+
+      el("lblNivel").textContent = `Nivel ${state.nivel} • ${state.xp}/100 XP`;
+      el("lblSemana").textContent = `Semana: ${state.diasSemana}/7`;
+      el("barraSemana").style.width = `${Math.min(100, (state.diasSemana / 7) * 100)}%`;
+
+      el("pillDia").textContent = `Día: ${state.diaHecho ? "listo" : "pendiente"}`;
+      el("pillNoche").textContent = `Noche: ${state.nocheHecha ? "listo" : "pendiente"}`;
+      el("pillDia").classList.toggle("done", state.diaHecho);
+      el("pillNoche").classList.toggle("done", state.nocheHecha);
+    }
+
+    function renderPaso() {
+      if (idx === -1) {
+        setImage("empezar.png");
+        el("lblPaso").textContent = `Rutina ${state.turno} (${state.diaActual})`;
+        el("lblSub").textContent = "Toca Iniciar para comenzar";
+        el("btnAccion").textContent = "Iniciar";
+        return;
+      }
+      if (idx >= pasos.length) {
+        setImage("final.png", { pop: true });
+        el("lblPaso").textContent = `¡${state.turno} completada!`;
+        el("lblSub").textContent = state.turno === "Noche"
+          ? "Ya puedes tocar Finalizar día"
+          : "Ahora te toca la Noche cuando sea hora";
+        el("btnAccion").textContent = "Repetir turno";
+        return;
+      }
+      const p = pasos[idx];
+      setImage(p.img, { cold: p.cold, loopJabon: p.loopJabon });
+      el("lblPaso").textContent = `Paso ${idx + 1}/${pasos.length}: ${p.txt}`;
+      el("lblSub").textContent = p.sub;
+      el("btnAccion").textContent = "Hecho";
+    }
+
+    el("selDia").addEventListener("change", (e) => {
+      state.diaActual = e.target.value;
+      idx = -1;
+      save();
+      renderUI();
+      renderPaso();
+    });
+
+    el("btnDia").addEventListener("click", () => {
+      state.turno = "Dia";
+      idx = -1;
+      save();
+      renderUI();
+      renderPaso();
+    });
+
+    el("btnNoche").addEventListener("click", () => {
+      state.turno = "Noche";
+      idx = -1;
+      save();
+      renderUI();
+      renderPaso();
+    });
+
+    el("btnAccion").addEventListener("click", () => {
+      pasos = construirRutina(state.diaActual, state.turno);
+      if (idx === -1 || idx >= pasos.length) {
+        idx = 0;
+        renderPaso();
+        return;
+      }
+      sumarXP(idx === pasos.length - 1 ? 25 : 15);
+      idx += 1;
+      if (idx >= pasos.length) {
+        if (state.turno === "Dia") state.diaHecho = true;
+        if (state.turno === "Noche") state.nocheHecha = true;
+        save();
+        renderUI();
+      }
+      renderPaso();
+    });
+
+    el("btnFinalizar").addEventListener("click", () => {
+      if (!state.nocheHecha) {
+        setImage("decepcionado.png", { pop: true });
+        el("lblPaso").textContent = "Aún falta la rutina de noche";
+        el("lblSub").textContent = "Completa Noche antes de finalizar el día";
+        return;
+      }
+      if (state.diaHecho && state.nocheHecha) {
+        state.diasSemana = Math.min(7, state.diasSemana + 1);
+        sumarXP(30);
+        if (state.diasSemana === 7) {
+          setImage("premio.png", { pop: true });
+          el("lblPaso").textContent = "¡Semana completa! 🎉";
+          el("lblSub").textContent = "Toca 'Nueva semana' cuando quieras reiniciar";
+        } else {
+          setImage("final.png", { pop: true });
+          el("lblPaso").textContent = "¡Día cerrado con éxito!";
+          el("lblSub").textContent = `Progreso semanal: ${state.diasSemana}/7`;
+        }
+      } else {
+        setImage("decepcionado.png", { pop: true });
+        el("lblPaso").textContent = "Faltó la rutina de día...";
+        el("lblSub").textContent = "Tu chibi se puso triste por el turno pendiente";
+      }
+      state.diaHecho = false;
+      state.nocheHecha = false;
+      idx = -1;
+      save();
+      renderUI();
+    });
+
+    el("btnResetSemana").addEventListener("click", () => {
+      state.diasSemana = 0;
+      state.diaHecho = false;
+      state.nocheHecha = false;
+      idx = -1;
+      save();
+      renderUI();
+      renderPaso();
+    });
+
+    renderUI();
+    renderPaso();
+  </script>
+</body>
+</html>
